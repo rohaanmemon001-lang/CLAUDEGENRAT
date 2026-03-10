@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Store Unavailable – Stornix</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #080808;
+      --s1:       #0f0f0f;
+      --s2:       #141414;
+      --border:   #1c1c1c;
+      --border2:  #242424;
+      --text:     #f2f2f2;
+      --muted:    #4a4a4a;
+      --muted2:   #303030;
+      --red:      #ff4444;
+      --red2:     #ff6b6b;
+      --red-glow: rgba(255,68,68,0.12);
+      --red-dim:  rgba(255,68,68,0.08);
+      --red-line: rgba(255,68,68,0.16);
+      --yellow:   #e8ff47;
+      --yellow-d: rgba(232,255,71,0.08);
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ───── BG ───── */
+    .bg-wrap { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+    .bg-grid {
+      position:absolute; inset:0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.016) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.016) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+    .bg-radial {
+      position:absolute; width:900px; height:900px;
+      top:50%; left:30%; transform:translate(-50%,-55%);
+      background: radial-gradient(circle, rgba(255,60,60,0.09) 0%, transparent 65%);
+      border-radius:50%;
+      animation: breathe 6s ease-in-out infinite;
+    }
+    .bg-radial2 {
+      position:absolute; width:500px; height:500px;
+      bottom:-100px; right:-50px;
+      background: radial-gradient(circle, rgba(232,255,71,0.04) 0%, transparent 65%);
+      border-radius:50%;
+    }
+    @keyframes breathe {
+      0%,100% { transform:translate(-50%,-55%) scale(1); opacity:1; }
+      50%      { transform:translate(-50%,-55%) scale(1.08); opacity:0.7; }
+    }
+
+    /* ───── LAYOUT ───── */
+    .page {
+      position:relative; z-index:1; min-height:100vh;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      grid-template-rows:auto 1fr auto;
+    }
+
+    /* ───── HEADER ───── */
+    header {
+      grid-column:1/-1;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:28px 52px;
+      border-bottom:1px solid var(--border);
+    }
+    .logo {
+      font-family:'Bebas Neue',sans-serif;
+      font-size:24px; letter-spacing:0.16em;
+      color:var(--text); text-decoration:none;
+    }
+    .logo em { color:var(--yellow); font-style:normal; }
+
+    .header-badge {
+      display:flex; align-items:center; gap:8px;
+      padding:7px 14px;
+      background:var(--red-dim);
+      border:1px solid var(--red-line);
+      border-radius:999px;
+    }
+    .pulse-dot {
+      width:8px; height:8px;
+      background:var(--red); border-radius:50%;
+      animation: blink 2s ease-in-out infinite;
+    }
+    @keyframes blink {
+      0%,100% { opacity:1; box-shadow:0 0 0 0 rgba(255,68,68,0.5); }
+      50%      { opacity:0.5; box-shadow:0 0 0 5px rgba(255,68,68,0); }
+    }
+    .header-badge span {
+      font-size:11.5px; font-weight:600;
+      letter-spacing:0.1em; text-transform:uppercase;
+      color:var(--red);
+    }
+
+    /* ───── LEFT ───── */
+    .left {
+      grid-column:1;
+      padding:64px 52px;
+      display:flex; flex-direction:column; justify-content:center;
+      border-right:1px solid var(--border);
+    }
+
+    .error-label {
+      display:inline-flex; align-items:center; gap:8px;
+      font-size:11px; font-weight:600;
+      letter-spacing:0.14em; text-transform:uppercase;
+      color:var(--muted); margin-bottom:20px;
+    }
+    .error-label::before {
+      content:''; display:block;
+      width:20px; height:1px; background:var(--muted2);
+    }
+
+    .big-num {
+      font-family:'Bebas Neue',sans-serif;
+      font-size:clamp(90px,12vw,148px);
+      line-height:0.85; letter-spacing:0.02em;
+      color:transparent;
+      -webkit-text-stroke:1px #1e1e1e;
+      user-select:none; margin-bottom:32px;
+    }
+
+    h1 {
+      font-size:clamp(26px,3.2vw,40px);
+      font-weight:800; line-height:1.12;
+      letter-spacing:-0.03em;
+      color:var(--text); margin-bottom:18px;
+    }
+    h1 em { font-style:normal; color:var(--red); }
+
+    .desc {
+      font-size:15px; font-weight:300;
+      color:var(--muted); line-height:1.8;
+      max-width:420px; margin-bottom:40px;
+    }
+
+    /* ───── BUTTONS ───── */
+    .actions { display:flex; flex-direction:column; gap:12px; max-width:380px; }
+
+    .btn-primary {
+      display:flex; align-items:center; justify-content:center; gap:10px;
+      padding:16px 28px;
+      background:var(--text); color:#090909;
+      border-radius:12px; border:none;
+      font-family:'Outfit',sans-serif; font-size:15px; font-weight:700;
+      cursor:pointer; text-decoration:none;
+      transition:background 0.18s, transform 0.15s, box-shadow 0.18s;
+      letter-spacing:-0.01em;
+    }
+    .btn-primary:hover { background:#e2e2e2; transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,0,0,0.4); }
+    .btn-primary svg { width:17px; height:17px; stroke:#090909; stroke-width:2.2; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+
+    .btn-secondary {
+      display:flex; align-items:center; justify-content:center; gap:10px;
+      padding:15px 28px;
+      background:transparent; color:var(--text);
+      border-radius:12px; border:1px solid var(--border2);
+      font-family:'Outfit',sans-serif; font-size:15px; font-weight:500;
+      cursor:pointer; text-decoration:none;
+      transition:border-color 0.18s, background 0.18s, transform 0.15s;
+    }
+    .btn-secondary:hover { border-color:#333; background:var(--s1); transform:translateY(-1px); }
+    .btn-secondary svg { width:16px; height:16px; stroke:var(--muted); stroke-width:1.8; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+
+    /* ───── STATS ───── */
+    .stats {
+      display:flex; gap:32px;
+      margin-top:48px; padding-top:36px;
+      border-top:1px solid var(--border);
+    }
+    .stat-item { display:flex; flex-direction:column; gap:4px; }
+    .stat-num {
+      font-family:'Bebas Neue',sans-serif;
+      font-size:30px; letter-spacing:0.06em; color:var(--text);
+    }
+    .stat-label {
+      font-size:11px; font-weight:500;
+      letter-spacing:0.08em; text-transform:uppercase; color:var(--muted);
+    }
+
+    /* ───── RIGHT ───── */
+    .right {
+      grid-column:2;
+      padding:56px 52px;
+      display:flex; flex-direction:column; justify-content:center; gap:20px;
+    }
+
+    /* Status Card */
+    .status-card {
+      background:var(--s1); border:1px solid var(--border);
+      border-radius:16px; overflow:hidden;
+    }
+    .status-top {
+      padding:24px 28px 20px; border-bottom:1px solid var(--border);
+      display:flex; align-items:center; gap:14px;
+    }
+    .s-icon {
+      width:44px; height:44px; border-radius:10px;
+      background:var(--red-dim); border:1px solid var(--red-line);
+      display:flex; align-items:center; justify-content:center; flex-shrink:0;
+    }
+    .s-icon svg { width:20px; height:20px; stroke:var(--red); stroke-width:1.7; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+    .s-text h3 { font-size:15px; font-weight:600; color:var(--text); margin-bottom:2px; }
+    .s-text p  { font-size:12.5px; color:var(--muted); font-weight:300; line-height:1.5; }
+
+    .status-body { padding:20px 28px 24px; }
+
+    .progress-wrap { margin-bottom:16px; }
+    .progress-label {
+      display:flex; justify-content:space-between;
+      font-size:11.5px; color:var(--muted); margin-bottom:8px; font-weight:400;
+    }
+    .progress-label strong { color:var(--red); font-weight:600; }
+    .progress-bar { height:4px; background:var(--s2); border-radius:99px; overflow:hidden; }
+    .progress-fill {
+      height:100%; width:100%;
+      background:linear-gradient(90deg, var(--red), var(--red2));
+      border-radius:99px;
+    }
+
+    .status-row {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:11px 0; border-bottom:1px solid var(--border);
+      font-size:13px;
+    }
+    .status-row:last-child { border-bottom:none; padding-bottom:0; }
+    .status-row .key { color:var(--muted); font-weight:400; }
+    .status-row .val { color:var(--text); font-weight:500; }
+    .status-row .val.red   { color:var(--red); }
+    .status-row .val.green { color:#4dff91; }
+
+    /* Marketing Card */
+    .mkt-card {
+      background:var(--s1); border:1px solid var(--border);
+      border-radius:16px; padding:28px 28px 26px;
+      position:relative; overflow:hidden;
+    }
+    .mkt-card::before {
+      content:''; position:absolute;
+      top:0; left:0; right:0; height:2px;
+      background:linear-gradient(90deg, var(--yellow), rgba(232,255,71,0.2), transparent);
+    }
+    .mkt-tag {
+      display:inline-block;
+      font-size:10px; font-weight:700;
+      letter-spacing:0.14em; text-transform:uppercase;
+      color:var(--yellow);
+      background:var(--yellow-d);
+      border:1px solid rgba(232,255,71,0.16);
+      border-radius:4px; padding:4px 10px;
+      margin-bottom:16px;
+    }
+    .mkt-card h2 {
+      font-size:20px; font-weight:700;
+      color:var(--text); letter-spacing:-0.02em;
+      line-height:1.25; margin-bottom:10px;
+    }
+    .mkt-card p {
+      font-size:13px; color:var(--muted);
+      font-weight:300; line-height:1.7; margin-bottom:20px;
+    }
+    .feature-list { list-style:none; display:flex; flex-direction:column; gap:8px; margin-bottom:22px; }
+    .feature-list li {
+      display:flex; align-items:center; gap:10px;
+      font-size:13px; color:#666; font-weight:400;
+    }
+    .feature-list li::before {
+      content:''; width:5px; height:5px;
+      background:var(--yellow); border-radius:50%; flex-shrink:0;
+    }
+
+    .btn-mkt {
+      display:flex; align-items:center; justify-content:center; gap:9px;
+      width:100%; padding:13px 20px;
+      background:var(--yellow); color:#0a0a0a;
+      border-radius:10px; border:none;
+      font-family:'Outfit',sans-serif; font-size:14px; font-weight:700;
+      cursor:pointer; text-decoration:none;
+      transition:background 0.18s, transform 0.15s, box-shadow 0.18s;
+      letter-spacing:-0.01em;
+    }
+    .btn-mkt:hover { background:#d4eb2e; transform:translateY(-2px); box-shadow:0 8px 28px rgba(232,255,71,0.18); }
+    .btn-mkt svg { width:15px; height:15px; stroke:#0a0a0a; stroke-width:2.2; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+
+    /* ───── FOOTER ───── */
+    footer {
+      grid-column:1/-1;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:20px 52px; border-top:1px solid var(--border);
+    }
+    .footer-left { font-size:12px; color:var(--muted2); letter-spacing:0.03em; }
+    .footer-left a { color:var(--muted2); text-decoration:none; transition:color 0.2s; }
+    .footer-left a:hover { color:var(--muted); }
+    .footer-links { display:flex; gap:24px; }
+    .footer-links a { font-size:12px; color:var(--muted2); text-decoration:none; transition:color 0.2s; letter-spacing:0.03em; }
+    .footer-links a:hover { color:var(--muted); }
+
+    /* ───── FADE ANIMS ───── */
+    .fade-up { opacity:0; transform:translateY(20px); animation:fadeUp 0.55s cubic-bezier(0.22,1,0.36,1) forwards; }
+    .d1 { animation-delay:0.05s; } .d2 { animation-delay:0.13s; }
+    .d3 { animation-delay:0.21s; } .d4 { animation-delay:0.29s; }
+    .d5 { animation-delay:0.37s; } .d6 { animation-delay:0.18s; }
+    .d7 { animation-delay:0.30s; }
+    @keyframes fadeUp { to { opacity:1; transform:translateY(0); } }
+
+    /* ───── RESPONSIVE ───── */
+    @media (max-width:900px) {
+      .page { grid-template-columns:1fr; }
+      header { padding:22px 24px; }
+      .left { grid-column:1; border-right:none; border-bottom:1px solid var(--border); padding:48px 24px 40px; }
+      .right { grid-column:1; padding:32px 24px 40px; }
+      footer { grid-column:1; flex-direction:column; gap:12px; padding:20px 24px; text-align:center; }
+      .stats { gap:24px; }
+    }
+    @media (max-width:480px) {
+      header { padding:18px 20px; }
+      .logo { font-size:20px; }
+      .left { padding:36px 20px 32px; }
+      .right { padding:24px 20px 32px; }
+      h1 { font-size:24px; }
+      .big-num { font-size:80px; }
+      .status-top, .status-body { padding-left:20px; padding-right:20px; }
+      .mkt-card { padding:22px 20px 20px; }
+      .stats { flex-wrap:wrap; gap:20px; }
+      footer { padding:18px 20px; }
+      .footer-links { gap:16px; flex-wrap:wrap; justify-content:center; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg-wrap">
+  <div class="bg-grid"></div>
+  <div class="bg-radial"></div>
+  <div class="bg-radial2"></div>
+</div>
+
+<div class="page">
+
+  <!-- HEADER -->
+  <header>
+    <a class="logo" href="https://stornix.site">STOR<em>N</em>IX</a>
+    <div class="header-badge">
+      <div class="pulse-dot"></div>
+      <span>Subscription Expired</span>
+    </div>
+  </header>
+
+  <!-- LEFT -->
+  <section class="left">
+    <div class="fade-up d1">
+      <div class="error-label">Store Status</div>
+    </div>
+    <div class="fade-up d2">
+      <div class="big-num">PAUSED</div>
+    </div>
+    <div class="fade-up d3">
+      <h1>This store is<br/><em>temporarily paused.</em></h1>
+      <p class="desc">
+        The store owner's subscription has expired. This storefront is currently inactive and unavailable to visitors. The owner can restore access instantly by renewing their plan.
+      </p>
+    </div>
+    <div class="fade-up d4">
+      <div class="actions">
+        <a href="https://stornix.site" class="btn-primary">
+          <svg viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          Go to Stornix Home
+        </a>
+        <a href="https://stornix.site" class="btn-secondary">
+          <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          Owner? Renew Your Plan
+        </a>
+      </div>
+    </div>
+    <div class="fade-up d5">
+      <div class="stats">
+        <div class="stat-item">
+          <span class="stat-num">12K+</span>
+          <span class="stat-label">Active Stores</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">99.9%</span>
+          <span class="stat-label">Uptime</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">Free</span>
+          <span class="stat-label">To Start</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT -->
+  <section class="right">
+
+    <div class="status-card fade-up d6">
+      <div class="status-top">
+        <div class="s-icon">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="s-text">
+          <h3>Store Status Report</h3>
+          <p>Current subscription details</p>
+        </div>
+      </div>
+      <div class="status-body">
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span>Subscription Period</span>
+            <strong>Expired</strong>
+          </div>
+          <div class="progress-bar"><div class="progress-fill"></div></div>
+        </div>
+        <div class="status-row">
+          <span class="key">Store Visibility</span>
+          <span class="val red">Offline</span>
+        </div>
+        <div class="status-row">
+          <span class="key">Subscription</span>
+          <span class="val red">Expired</span>
+        </div>
+        <div class="status-row">
+          <span class="key">Products</span>
+          <span class="val">Preserved</span>
+        </div>
+        <div class="status-row">
+          <span class="key">Data</span>
+          <span class="val green">Safe &amp; Intact</span>
+        </div>
+        <div class="status-row">
+          <span class="key">Restore Access</span>
+          <span class="val">Instant on Renewal</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="mkt-card fade-up d7">
+      <div class="mkt-tag">✦ Start Free Today</div>
+      <h2>Launch your own store<br/>in minutes — not days.</h2>
+      <p>Join thousands of entrepreneurs who trust Stornix to power their online business. No coding, no complexity — just results.</p>
+      <ul class="feature-list">
+        <li>Beautiful storefront, ready instantly</li>
+        <li>Built-in payments, orders &amp; inventory</li>
+        <li>Custom domain &amp; branding support</li>
+        <li>Free plan available — no credit card needed</li>
+      </ul>
+      <a href="https://stornix.site" class="btn-mkt">
+        <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        Start Your Free Store
+      </a>
+    </div>
+
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-left">
+      Powered by <a href="https://stornix.site">Stornix</a> &nbsp;·&nbsp; © 2025 stornix.site
+    </div>
+    <nav class="footer-links">
+      <a href="https://stornix.site">Home</a>
+      <a href="https://stornix.site">Pricing</a>
+      <a href="https://stornix.site">Support</a>
+      <a href="https://stornix.site">Login</a>
+    </nav>
+  </footer>
+
+</div>
+</body>
+</html>
